@@ -1,7 +1,5 @@
 mod cli;
 
-use std::ops::Add;
-
 use cli::Command;
 
 fn main() {
@@ -13,7 +11,7 @@ fn main() {
     //     }
     // };
 
-    let command = match cli::run() {
+    let command = match cli::parse() {
         Ok(c) => c,
         Err(message) => {
             eprintln!("{message}");

@@ -14,7 +14,7 @@ Avalible commands:
 - help
 ";
 
-pub fn run() -> Result<Command, String> {
+pub fn parse() -> Result<Command, String> {
     let args: Vec<String> = env::args().skip(1).collect();
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
 
@@ -23,3 +23,4 @@ pub fn run() -> Result<Command, String> {
         _ => Err(HELP_MSG.to_string()),
     }
 }
+
