@@ -1,4 +1,4 @@
-use std::{env, process};
+use std::env;
 
 pub enum Command {
     Add(String),
@@ -9,7 +9,7 @@ pub enum Command {
 const HELP_MSG: &str = "Usage: todo [COMMAND] [ARGUMENT]
 Avalible commands:
 - add [TASK]
-- list
+- ls
 - rm  [INDEX]
 - help
 ";
@@ -20,7 +20,11 @@ pub fn parse() -> Result<Command, String> {
 
     match args.as_slice() {
         ["add", task @ ..] if !task.is_empty() => Ok(Command::Add(task.join(" "))),
+        ["rm", id] => id
+            .parse()
+            .map(Command::Remove)
+            .map_err(|_| format!("Invalid index: {id}")),
+        ["ls"] => Ok(Command::List),
         _ => Err(HELP_MSG.to_string()),
     }
 }
-
