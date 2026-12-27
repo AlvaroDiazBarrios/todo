@@ -13,6 +13,10 @@ fn main() {
     };
 
     let mut list = TaskList::default();
+    list.add("Task 1").unwrap();
+    list.add("Task 2").unwrap();
+    list.add("Task 3").unwrap();
+    list.add("Task 4").unwrap();
 
     match command {
         Command::Add(task) => {
@@ -21,13 +25,18 @@ fn main() {
                 std::process::exit(1);
             }
         }
-        Command::Remove(id) => println!("Removing: {id}"),
+        Command::Remove(id) => match list.remove(id) {
+            Ok(removed_task) => println!("Removed: {}", removed_task.description()),
+            Err(message) => {
+                eprint!("{message}");
+                std::process::exit(1);
+            }
+        },
         Command::List => {
             let tasks = list.all();
 
             for (number, task) in tasks.iter().enumerate() {
-                let description = task.description();
-                println!("{number} {description}")
+                println!("{} {}", number + 1, task.description())
             }
         }
     }
