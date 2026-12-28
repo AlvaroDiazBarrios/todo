@@ -31,4 +31,16 @@ impl Task {
         self.description = description.to_string();
         Ok(())
     }
+
+    pub fn is_done(&self) -> bool {
+        self.done
+    }
+
+    pub fn mark_done(&mut self) {
+        self.done = true;
+    }
+
+    pub fn mark_undone(&mut self) {
+        self.done = false;
+    }
 }

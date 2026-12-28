@@ -13,10 +13,6 @@ fn main() {
     };
 
     let mut list = TaskList::default();
-    list.add("Task 1").unwrap();
-    list.add("Task 2").unwrap();
-    list.add("Task 3").unwrap();
-    list.add("Task 4").unwrap();
 
     match command {
         Command::Add(task) => {
