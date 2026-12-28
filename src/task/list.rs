@@ -1,6 +1,8 @@
+use serde::{Deserialize, Serialize};
+
 use super::model::Task;
 
-#[derive(Default)]
+#[derive(Default, Serialize, Deserialize)]
 pub struct TaskList {
     tasks: Vec<Task>,
 }
@@ -16,9 +18,10 @@ impl TaskList {
         Ok(())
     }
 
-    pub fn remove(&mut self, id: usize) -> Result<Task, String> {
+    pub fn remove(&mut self, id: usize) -> Result<(), String> {
         let index = self.check_index(&id)?;
-        Ok(self.tasks.remove(index))
+        self.tasks.remove(index);
+        Ok(())
     }
 
     pub fn complete(&mut self, id: usize) -> Result<(), String> {

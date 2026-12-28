@@ -1,9 +1,8 @@
-use std::fs::{self, File, OpenOptions};
-use std::io::{BufReader, Read};
+use std::fs::{self};
 use std::path::PathBuf;
 
 use directories::ProjectDirs;
-use todo_app::task::{Task, TaskList};
+use todo_app::task::TaskList;
 
 pub struct Storage {
     file_path: PathBuf,
@@ -23,36 +22,24 @@ impl Storage {
     }
 
     pub fn load(&self) -> Result<TaskList, String> {
-        let file = self.open_file()?;
-        let mut buffer = BufReader::new(file);
-        let mut content = String::new();
+        let file_exists = fs::exists(&self.file_path)
+            .map_err(|e| format!("Couldn't confirm existance of file. {e}"))?;
 
-        buffer
-            .read_to_string(&mut content)
-            .map_err(|e| format!("Counldn't read content: {e}"))?;
-
-        if content.is_empty() {
+        if !file_exists {
             Ok(TaskList::default())
         } else {
-            let mut tasks: Vec<Task> = Vec::new();
-            for task in content.lines() {
-                tasks.push(Task::new(task)?);
-            }
-
-            Ok(TaskList::new(tasks))
+            let content = fs::read_to_string(&self.file_path)
+                .map_err(|e| format!("Counldn't read content: {e}"))?;
+            let deserialized: TaskList =
+                serde_json::from_str(&content).map_err(|e| format!("Couldn't deserialize: {e}"))?;
+            Ok(deserialized)
         }
     }
 
     pub fn save(&self, list: &TaskList) -> Result<(), String> {
-        todo!()
-    }
-
-    fn open_file(&self) -> Result<File, String> {
-        OpenOptions::new()
-            .read(true)
-            .write(true)
-            .create(true)
-            .open(&self.file_path)
-            .map_err(|e| format!("Couldn't open file: {e}"))
+        let serialized =
+            serde_json::to_string_pretty(&list).map_err(|e| format!("Couldn't serialize: {e}"))?;
+        fs::write(&self.file_path, serialized).map_err(|e| format!("Couldn't write file: {e}"))?;
+        Ok(())
     }
 }
