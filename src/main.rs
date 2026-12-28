@@ -1,7 +1,8 @@
 mod cli;
+mod storage;
 
 use cli::Command;
-use todo_app::task::TaskList;
+use storage::Storage;
 
 fn main() {
     let command = match cli::parse() {
@@ -12,7 +13,21 @@ fn main() {
         }
     };
 
-    let mut list = TaskList::default();
+    let storage = match Storage::new() {
+        Ok(s) => s,
+        Err(message) => {
+            eprint!("{message}");
+            std::process::exit(1);
+        }
+    };
+
+    let mut list = match storage.load() {
+        Ok(l) => l,
+        Err(message) => {
+            eprint!("{message}");
+            std::process::exit(1);
+        }
+    };
 
     match command {
         Command::Add(task) => {
@@ -20,9 +35,21 @@ fn main() {
                 eprint!("{message}");
                 std::process::exit(1);
             }
+
+            if let Err(message) = storage.save() {
+                eprint!("{message}");
+                std::process::exit(1);
+            }
         }
         Command::Remove(id) => match list.remove(id) {
-            Ok(removed_task) => println!("Removed: {}", removed_task.description()),
+            Ok(removed_task) => {
+                println!("Removed: {}", removed_task.description());
+
+                if let Err(message) = storage.save() {
+                    eprint!("{message}");
+                    std::process::exit(1);
+                }
+            }
             Err(message) => {
                 eprint!("{message}");
                 std::process::exit(1);
