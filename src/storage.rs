@@ -1,8 +1,9 @@
-use std::fs;
+use std::fs::{self, File, OpenOptions};
+use std::io::{BufReader, Read};
 use std::path::PathBuf;
 
 use directories::ProjectDirs;
-use todo_app::task::TaskList;
+use todo_app::task::{Task, TaskList};
 
 pub struct Storage {
     file_path: PathBuf,
@@ -22,10 +23,36 @@ impl Storage {
     }
 
     pub fn load(&self) -> Result<TaskList, String> {
+        let file = self.open_file()?;
+        let mut buffer = BufReader::new(file);
+        let mut content = String::new();
+
+        buffer
+            .read_to_string(&mut content)
+            .map_err(|e| format!("Counldn't read content: {e}"))?;
+
+        if content.is_empty() {
+            Ok(TaskList::default())
+        } else {
+            let mut tasks: Vec<Task> = Vec::new();
+            for task in content.lines() {
+                tasks.push(Task::new(task)?);
+            }
+
+            Ok(TaskList::new(tasks))
+        }
+    }
+
+    pub fn save(&self, list: &TaskList) -> Result<(), String> {
         todo!()
     }
 
-    pub fn save(&self) -> Result<(), String> {
-        todo!()
+    fn open_file(&self) -> Result<File, String> {
+        OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .open(&self.file_path)
+            .map_err(|e| format!("Couldn't open file: {e}"))
     }
 }
