@@ -19,23 +19,24 @@ impl TaskList {
     }
 
     pub fn remove(&mut self, id: usize) -> Result<(), String> {
-        let index = self.check_index(&id)?;
+        let index = self.check_index(&id, |_| true)?;
         self.tasks.remove(index);
         Ok(())
     }
 
     pub fn complete(&mut self, id: usize) -> Result<(), String> {
-        self.task_mut(id)?.mark_done();
+        self.task_mut(id, |t| !t.is_done())?.mark_done();
         Ok(())
     }
 
     pub fn reopen(&mut self, id: usize) -> Result<(), String> {
-        self.task_mut(id)?.mark_undone();
+        self.task_mut(id, |t| t.is_done())?.mark_undone();
         Ok(())
     }
 
     pub fn edit_task(&mut self, id: usize, description: &str) -> Result<(), String> {
-        self.task_mut(id)?.set_description(description)?;
+        self.task_mut(id, |t| !t.is_done())?
+            .set_description(description)?;
         Ok(())
     }
 
@@ -43,15 +44,22 @@ impl TaskList {
         &self.tasks
     }
 
-    fn check_index(&self, id: &usize) -> Result<usize, String> {
+    fn check_index(&self, id: &usize, predicate: fn(&Task) -> bool) -> Result<usize, String> {
+        let filterd_list = &self.tasks.iter().filter(|t| predicate(t)).count();
         id.checked_sub(1)
-            .filter(|i| i < &self.tasks.len())
+            .filter(|i| i < &filterd_list)
             .ok_or_else(|| format!("Invalid index: {id}"))
     }
 
-    fn task_mut(&mut self, id: usize) -> Result<&mut Task, String> {
-        let index = self.check_index(&id)?;
-        Ok(&mut self.tasks[index])
+    fn task_mut(&mut self, id: usize, predicate: fn(&Task) -> bool) -> Result<&mut Task, String> {
+        let index = self.check_index(&id, predicate)?;
+        let filtered_task = self
+            .tasks
+            .iter_mut()
+            .filter(|t| predicate(t))
+            .nth(index)
+            .ok_or_else(|| "Couldn't locate task")?;
+        Ok(filtered_task)
     }
 }
 
@@ -112,7 +120,6 @@ mod tests {
         let result = list.remove(2);
 
         assert!(result.is_ok());
-        assert_eq!(result.unwrap().description(), "Tarea 2");
         assert_eq!(list.all().len(), 2);
         assert_eq!(list.tasks[0].description(), "Tarea 1");
         assert_eq!(list.tasks[1].description(), "Tarea 3");

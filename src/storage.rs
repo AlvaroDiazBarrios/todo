@@ -14,8 +14,7 @@ impl Storage {
             .ok_or_else(|| "Couldn't locate project dir")?;
 
         let data_dir = project_dir.data_dir();
-        fs::create_dir_all(data_dir)
-            .map_err(|e| format!("Couldn't create data directory: {}", e))?;
+        fs::create_dir_all(data_dir).map_err(|e| format!("Couldn't create data directory: {e}"))?;
         let file_path = data_dir.join("todo");
 
         Ok(Storage { file_path })
@@ -29,7 +28,7 @@ impl Storage {
             Ok(TaskList::default())
         } else {
             let content = fs::read_to_string(&self.file_path)
-                .map_err(|e| format!("Counldn't read content: {e}"))?;
+                .map_err(|e| format!("Couldn't read content: {e}"))?;
             let deserialized: TaskList =
                 serde_json::from_str(&content).map_err(|e| format!("Couldn't deserialize: {e}"))?;
             Ok(deserialized)

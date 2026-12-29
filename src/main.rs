@@ -3,6 +3,7 @@ mod storage;
 
 use cli::Command;
 use storage::Storage;
+use todo_app::task::Task;
 
 fn main() {
     if let Err(message) = run() {
@@ -25,13 +26,40 @@ fn run() -> Result<(), String> {
             list.remove(id)?;
             storage.save(&list)?;
         }
-        Command::List => {
-            let tasks = list.all();
-            for (number, task) in tasks.iter().enumerate() {
-                println!("{} {}", number + 1, task.description())
-            }
+        Command::List { all } => {
+            print_list(list.all(), all);
+        }
+        Command::Edit(id, task) => {
+            list.edit_task(id, &task)?;
+            storage.save(&list)?;
+        }
+        Command::Done(id) => {
+            list.complete(id)?;
+            storage.save(&list)?;
+        }
+        Command::Reopen(id) => {
+            list.reopen(id)?;
+            storage.save(&list)?;
+        }
+        Command::Help(message) => {
+            println!("{message}");
         }
     }
 
     Ok(())
+}
+
+fn print_list(tasks: &[Task], all: bool) {
+    for (number, task) in tasks.iter().filter(|t| !t.is_done()).enumerate() {
+        let number = number + 1;
+        println!("{} [ ] {}", number, task.description())
+    }
+
+    if all {
+        println!("\nDone:");
+        for (number, task) in tasks.iter().filter(|t| t.is_done()).enumerate() {
+            let number = number + 1;
+            println!("{} [X] {}", number, task.description())
+        }
+    }
 }
