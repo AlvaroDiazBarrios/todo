@@ -18,8 +18,8 @@ fn run() -> Result<(), String> {
     let mut list = storage.load()?;
 
     match command {
-        Command::Add(task) => {
-            list.add(&task)?;
+        Command::Add { task, tags } => {
+            list.add(&task, tags)?;
             storage.save(&list)?;
         }
         Command::Remove(id) => {
@@ -39,6 +39,10 @@ fn run() -> Result<(), String> {
         }
         Command::Reopen(id) => {
             list.reopen(id)?;
+            storage.save(&list)?;
+        }
+        Command::Clear => {
+            list.clear_completes();
             storage.save(&list)?;
         }
         Command::Help(message) => {

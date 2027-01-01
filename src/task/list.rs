@@ -12,14 +12,14 @@ impl TaskList {
         TaskList { tasks }
     }
 
-    pub fn add(&mut self, description: &str) -> Result<(), String> {
-        let task = Task::new(description)?;
+    pub fn add(&mut self, description: &str, tags: Vec<String>) -> Result<(), String> {
+        let task = Task::new(description, tags)?;
         self.tasks.push(task);
         Ok(())
     }
 
     pub fn remove(&mut self, id: usize) -> Result<(), String> {
-        let index = self.check_index(&id, |_| true)?;
+        let index = self.check_index(&id, |t| !t.is_done())?;
         self.tasks.remove(index);
         Ok(())
     }
@@ -38,6 +38,10 @@ impl TaskList {
         self.task_mut(id, |t| !t.is_done())?
             .set_description(description)?;
         Ok(())
+    }
+
+    pub fn clear_completes(&mut self) {
+        self.tasks.retain(|t| !t.is_done());
     }
 
     pub fn all(&self) -> &[Task] {

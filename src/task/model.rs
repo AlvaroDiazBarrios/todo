@@ -1,13 +1,22 @@
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize)]
+enum Priority {
+    Low,
+    Medium,
+    High,
+}
+
+#[derive(Serialize, Deserialize)]
 pub struct Task {
     description: String,
     done: bool,
+    tags: Vec<String>,
+    // priority: Priority,
 }
 
 impl Task {
-    pub fn new(description: &str) -> Result<Self, String> {
+    pub fn new(description: &str, tags: Vec<String>) -> Result<Self, String> {
         let description = description.trim();
 
         if description.is_empty() {
@@ -17,6 +26,7 @@ impl Task {
         Ok(Self {
             description: description.to_string(),
             done: false,
+            tags: tags,
         })
     }
 
